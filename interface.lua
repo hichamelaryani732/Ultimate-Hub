@@ -67,3 +67,87 @@ for i, name in ipairs(modules) do
     buttonCorner.CornerRadius = UDim.new(0, 6)
     buttonCorner.Parent = button
 end
+
+-- MOVEMENT AND MINIMIZE
+
+local UIS = game:GetService("UserInputService")
+
+-- Make window draggable
+local dragging = false
+local dragStart
+local startPosition
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPosition = frame.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- Minimize button
+local minimize = Instance.new("TextButton")
+minimize.Size = UDim2.new(0, 35, 0, 30)
+minimize.Position = UDim2.new(1, -45, 0, 10)
+minimize.Text = "-"
+minimize.Parent = frame
+
+minimize.MouseButton1Click:Connect(function()
+    frame.Visible = false
+    print("ULTIMATE HUB minimized")
+end)
+
+-- MODULE INFORMATION
+
+local info = Instance.new("TextLabel")
+info.Name = "ModuleInfo"
+info.Size = UDim2.new(0, 230, 0, 180)
+info.Position = UDim2.new(0, 250, 0, 100)
+info.BackgroundColor3 = Color3.fromRGB(25, 30, 45)
+info.TextColor3 = Color3.fromRGB(255, 255, 255)
+info.TextSize = 15
+info.Font = Enum.Font.Gotham
+info.TextWrapped = true
+info.Text = "Welcome to ULTIMATE HUB"
+info.Parent = frame
+
+local descriptions = {
+    ["AUTO FARM"] = "Farming information and progress.",
+    ["RAIDS"] = "Raid progress and information.",
+    ["TRIALS"] = "Trial progress and information.",
+    ["DRAGON V4"] = "Dragon V4 progress.",
+    ["AUTO SEAS"] = "Sea exploration information.",
+    ["PREHISTORIC"] = "Prehistoric event information.",
+    ["MIRAGE"] = "Mirage island information.",
+    ["KITSUNE"] = "Kitsune event information.",
+    ["LEVIATHAN"] = "Leviathan expedition information.",
+    ["BOAT SETTINGS"] = "Boat configuration.",
+    ["PLAYER SETTINGS"] = "Player configuration.",
+    ["AUTO PVP"] = "PvP statistics."
+}
+
+for _, button in ipairs(frame:GetChildren()) do
+    if button:IsA("TextButton") and descriptions[button.Text] then
+        button.MouseButton1Click:Connect(function()
+            info.Text = button.Text .. "\n\n" .. descriptions[button.Text]
+        end)
+    end
+end
